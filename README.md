@@ -1,0 +1,135 @@
+# B2-1 용돈 기입장
+
+Python 표준 라이브러리로 만든 파일 기반 가계부 CLI다. 거래 추가·조회·검색·수정·삭제, 월별 결산, 예산, 카테고리 관리, CSV 가져오기·내보내기를 제공한다.
+
+## 설치와 실행
+
+Python 3.10 이상과 터미널이 필요하다. 추가 패키지 설치는 필요 없다. 아래 명령의 `python3`가 3.10 이상인지 먼저 확인한다. pyenv 사용자는 설치된 3.10 이상 버전을 선택한다.
+
+```sh
+git clone git@github.com:c1c2c8/codyssey-b2-1-budget.git
+cd codyssey-b2-1-budget
+python3 --version
+python3 -m budget_app --help
+python3 -m unittest discover -s tests -v
+```
+
+비공개 저장소를 clone하려면 읽기 권한이 있는 GitHub 계정의 SSH 인증이 필요하다. ZIP으로 소스를 받았다면 압축을 푼 프로젝트 폴더에서 실행할 수 있다.
+
+기본 저장 폴더는 현재 작업 폴더의 `./data`다. 모든 명령에서 **명령 앞에** `--data-dir`를 지정하면 저장 위치를 바꿀 수 있다.
+
+```sh
+python3 -m budget_app --data-dir ./demo-data category add
+```
+
+처음에는 빈 저장 파일 3개를 자동 생성한다. 카테고리는 `category add`의 대화형 입력으로 먼저 등록한다. 카테고리가 비어 있으면 `add`를 거부하고 등록 방법을 안내한다.
+
+## 5분 실행 예시
+
+아래 예시는 가상 데이터다. 비어 있는 `data` 폴더에서 시작한다. 카테고리 명령이 이름을 물으면 각 명령 다음에 표시한 이름을 입력한다.
+
+```sh
+python3 -m budget_app category add
+# 입력 food
+python3 -m budget_app category add
+# 입력 salary
+python3 -m budget_app category add
+# 입력 rent
+python3 -m budget_app category add
+# 입력 transport
+python3 -m budget_app import --from examples/transactions.csv
+python3 -m budget_app list --limit 3
+python3 -m budget_app budget set --month 2024-01 --amount 500000
+python3 -m budget_app summary --month 2024-01 --top 3
+python3 -m budget_app export --out january.csv --month 2024-01
+```
+
+예시 결과는 수입 3,000,000원, 지출 215,000원, 잔액 2,785,000원, 예산 사용률 43.0%다. 지출 순서는 rent 150,000원, food 45,000원, transport 20,000원이다. 같은 CSV를 다시 가져오면 새 ID로 거래가 추가되므로 합계가 증가한다.
+
+## 명령
+
+모든 명령과 하위 명령에서 `--help`를 사용할 수 있다. 정상 종료 코드는 0이며 입력·파일 오류는 2, 입력 중단은 130이다. 오류는 원인과 해결 힌트를 표준 오류로 출력한다.
+
+| 명령 | 입력과 동작 |
+| --- | --- |
+| `add` | 날짜, 유형, 카테고리, 양의 정수 금액, 선택 메모·태그를 순서대로 대화형 입력한다. 성공 시 ID를 출력한다. |
+| `list --limit 10` | 최신순 목록. 기본 10건, limit는 양의 정수다. |
+| `search` | `--from`, `--to`, `--category`, `--type`, `--q`, `--tag`를 조합한다. 지정한 조건을 모두 만족하는 거래를 출력한다. |
+| `update --id ID [변경 옵션]` | 아래에서 정한 옵션 입력 방식으로 일부 필드를 바꾼다. |
+| `delete --id ID` | 거래 한 건 삭제. 없는 ID는 오류다. |
+| `summary --month 2024-01 --top 3` | 월별 총수입·총지출·잔액, 지출 상위 카테고리. top 기본 3개. |
+| `budget set --month 2024-01 --amount 500000` | 양의 정수 예산 저장. summary에서 사용률과 초과 여부를 표시한다. |
+| `category add` / `category remove` | 이름을 대화형 입력한다. 사용 중인 카테고리 삭제는 거부한다. |
+| `category list` | 등록 카테고리 목록. |
+| `import --from input.csv` | CSV를 검증해 일괄 등록하고 건수를 출력한다. 오류 행이 있으면 전체 취소한다. |
+| `export --out result.csv --month 2024-01` | 조건에 맞는 CSV를 생성하고 건수를 출력한다. |
+
+```sh
+python3 -m budget_app add
+# 2024-01-15 → expense → food → 15000 → 점심 → meal,daily
+python3 -m budget_app search --from 2024-01-01 --to 2024-01-31 --category food --type expense --q 점심 --tag meal
+python3 -m budget_app update --id TX_ID --amount 17000 --memo "점심 수정"
+python3 -m budget_app update --id TX_ID --memo "" --tags ""
+python3 -m budget_app delete --id TX_ID
+python3 -m budget_app export --out period.csv --from 2024-01-01 --to 2024-01-31
+```
+
+`TX_ID`는 `add` 또는 목록에 나온 실제 ID로 바꾼다. `update`는 **옵션 방식**으로 고정했다. `--date`, `--type`, `--category`, `--amount`, `--memo`, `--tags` 중 지정한 필드만 변경한다. 메모·태그에 빈 문자열을 지정하면 해당 값을 지운다. 변경 옵션이 없거나 ID가 없으면 오류다.
+
+날짜는 `YYYY-MM-DD`, 유형은 `income` 또는 `expense`다. 잘못된 입력은 저장하지 않고 오류로 종료한다. 검색 기간의 시작일과 종료일은 결과에 포함한다. 메모는 대소문자를 무시한 부분 문자열, 태그와 카테고리는 정확한 값으로 비교한다.
+
+최신순은 **거래 날짜 내림차순**, 같은 날짜는 ID 문자열 내림차순이다. UUID 순서는 입력 시각을 뜻하지 않는다. 지출 합계가 같은 카테고리는 이름 오름차순으로 정렬한다. 예산과 지출이 같으면 사용률 100%이며 초과 경고는 없다. 거래 없는 달에는 `데이터 없음`과 0 합계를 표시하고, 설정된 예산도 표시한다.
+
+## 저장 파일과 안정성
+
+모든 저장 파일은 UTF-8 JSONL이며 한 줄에 JSON 객체 하나를 저장한다.
+
+| 파일 | 필드 |
+| --- | --- |
+| `data/transactions.jsonl` | `id`, `type`, `date`, `amount`, `category`, `memo`, `tags` |
+| `data/categories.jsonl` | `name` |
+| `data/budgets.jsonl` | `month`, `amount` |
+
+거래 ID는 UUID4를 사용하며 기존 거래와 중복 여부를 확인한다. 금액은 양의 정수, 태그는 문자열 배열이다. `memo`와 `tags`의 기본값은 각각 빈 문자열과 빈 배열이다.
+
+저장할 때 정렬을 유지하므로 조회·검색은 `yield`로 한 줄씩 읽고 결과를 바로 출력한다. 거래 추가·수정·삭제는 기존 거래를 순차 읽어 임시 파일로 병합한 뒤 `flush`, `fsync`, `os.replace`로 교체한다. 교체 전 실패하면 원본을 보존하고 임시 파일을 정리한다. 파일을 직접 편집해 정렬이나 레코드를 손상시키면 안내와 함께 중단한다. `list --limit`에서 읽지 않은 뒷부분의 손상은 그 명령으로 감지하지 않는다.
+
+동시 CLI 실행은 저장 폴더의 `.lock` 디렉터리로 차단한다. 프로세스를 강제 종료하면 잠금이 남을 수 있다. 실행 중인 프로그램이 없는지 확인한 후 `.lock`을 삭제한다. 갑작스러운 전원 손실, 네트워크 파일 시스템과 외부 프로그램의 직접 수정에 대한 복구는 보장하지 않는다. 백업 명령은 구현하지 않았다.
+
+## CSV 교환 형식
+
+UTF-8, 헤더 필수다. 내부 저장 파일의 ID는 교환하지 않으며 가져올 때 새 ID를 생성한다. 입력 시 UTF-8 BOM도 허용한다.
+
+| 열 | 필수 여부 | 형식 |
+| --- | --- | --- |
+| `date` | 필수 | `YYYY-MM-DD` |
+| `type` | 필수 | `income` 또는 `expense` |
+| `category` | 필수 | 사전 등록된 카테고리 |
+| `amount` | 필수 | 양의 정수 |
+| `memo` | 선택 | 문자열. 쉼표·따옴표·개행은 CSV 규칙으로 인용한다. |
+| `tags` | 선택 | 쉼표로 구분한 태그 문자열. 여러 태그는 CSV 따옴표로 감싼다. |
+
+```csv
+date,type,category,amount,memo,tags
+2024-01-15,expense,food,15000,"점심, 커피","meal,daily"
+```
+
+선택 열은 입력에서 생략 가능하다. 알 수 없는 열, 중복 헤더, 열 개수 불일치는 거부한다. `csv` 모듈이 인용과 개행을 처리한다. 태그의 공백·빈 항목·중복은 정리하며 태그 자체에는 쉼표를 넣을 수 없다.
+
+가져오기는 모든 신규 행을 검증한 뒤 한 번에 저장한다. 기존 거래와 같은 CSV 행을 다시 입력해도 새 거래가 된다. 신규 행은 메모리에 모으므로 가져오는 파일 크기에 비례한 메모리가 필요하다. 기존 거래와 ID를 대조하므로 대량 가져오기 비용이 증가한다.
+
+내보내기는 `--month` 또는 `--from`과 `--to` 한 쌍을 필수로 받으며 두 방식을 동시에 지정할 수 없다. 결과가 없으면 헤더만 생성한다. 이미 존재하는 출력 파일과 내부 저장 파일에는 덮어쓰지 않는다. 출력 디렉터리는 미리 있어야 한다. 임시 파일의 완료 후 하드 링크로 결과를 만들므로 파일 시스템의 하드 링크 지원이 필요하다.
+
+## 구조와 검증
+
+| 모듈 | 책임 |
+| --- | --- |
+| `models.py` | Transaction dataclass, 날짜·금액 검증, 도메인 오류 |
+| `storage.py` | JSONL, 제너레이터, 정렬 병합, 임시 파일 교체, 실행 잠금 |
+| `service.py` | 거래·검색·결산·카테고리·예산·CSV 규칙 |
+| `cli.py` | argparse, 대화형 입력, 출력, `handle_errors` 데코레이터 |
+| `__main__.py` | Python 버전 확인과 진입점 |
+
+2026년 12월 18일 macOS / Python 3.10.4에서 `python3 -m unittest discover -s tests -v`의 14개 테스트가 통과했다. 실제 CLI subprocess 재실행, 모든 도움말, 정상·빈 값·오류·경계, CSV 왕복, 쓰기 실패 주입, 원본 보존과 20,000행 조회를 포함한다. 대용량 테스트는 조회 중 Python 할당 메모리의 최대값이 1 MB 미만인지 확인한다. 전체 프로세스 메모리 측정과 다중 운영체제 검증은 수행하지 않았다.
+
+필수 요건 대응과 확인 근거는 [REQUIREMENTS.md](REQUIREMENTS.md)에 정리했다. 보너스 중 수정·삭제의 원자적 교체를 적용했다. 백업·반복 거래·열 너비를 맞춘 표 출력은 구현하지 않았다.

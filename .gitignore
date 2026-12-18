@@ -1,0 +1,7 @@
+assignment.pdf
+eval.md
+__pycache__/
+*.py[cod]
+/data/
+.venv/
+.DS_Store
