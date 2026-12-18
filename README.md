@@ -7,14 +7,14 @@ Python 표준 라이브러리로 만든 파일 기반 가계부 CLI다. 거래 �
 Python 3.10 이상과 터미널이 필요하다. 추가 패키지 설치는 필요 없다. 아래 명령의 `python3`가 3.10 이상인지 먼저 확인한다. pyenv 사용자는 설치된 3.10 이상 버전을 선택한다.
 
 ```sh
-git clone git@github.com:c1c2c8/codyssey-b2-1-budget.git
-cd codyssey-b2-1-budget
+git clone https://github.com/c1c2c8/B2-1-budget.git
+cd B2-1-budget
 python3 --version
 python3 -m budget_app --help
 python3 -m unittest discover -s tests -v
 ```
 
-비공개 저장소를 clone하려면 읽기 권한이 있는 GitHub 계정의 SSH 인증이 필요하다. ZIP으로 소스를 받았다면 압축을 푼 프로젝트 폴더에서 실행할 수 있다.
+공개 저장소라서 읽기 권한이나 SSH 인증 없이 clone할 수 있다. ZIP으로 소스를 받았다면 압축을 푼 프로젝트 폴더에서 실행할 수 있다.
 
 기본 저장 폴더는 현재 작업 폴더의 `./data`다. 모든 명령에서 **명령 앞에** `--data-dir`를 지정하면 저장 위치를 바꿀 수 있다.
 
