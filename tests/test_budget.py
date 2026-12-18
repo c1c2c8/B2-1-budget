@@ -2,6 +2,7 @@
 import csv
 from itertools import islice
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -196,6 +197,16 @@ class BudgetTests(unittest.TestCase):
         self.cli("import", "--from", str(self.folder / "missing.csv"), success=False)
         self.cli("add", input_text="", success=False)
         self.cli("list")
+
+    def test_optional_timing_on_success_and_error(self) -> None:
+        env = os.environ.copy()
+        env["BUDGET_SHOW_TIME"] = "1"
+        for command, code in ((["list"], 0), (["unknown"], 2)):
+            result = subprocess.run([sys.executable, "-m", "budget_app", "--data-dir", str(self.data), *command],
+                                    cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, code)
+            self.assertIn("[실행 시간]", result.stderr)
+        self.assertNotIn("[실행 시간]", self.cli("list").stderr)
 
     def test_large_streaming_file(self) -> None:
         import tracemalloc

@@ -3,8 +3,10 @@ import argparse
 import csv
 from functools import wraps
 from itertools import islice
+import os
 from pathlib import Path
 import sys
+from time import perf_counter
 from typing import Callable, ParamSpec
 
 from .models import BudgetError, Transaction, positive_int
@@ -12,6 +14,20 @@ from .service import BudgetService
 from .storage import Repository
 
 P = ParamSpec("P")
+
+
+def measure_time(function: Callable[P, int]) -> Callable[P, int]:
+    """요청한 경우 실행 시간을 표준 오류로 출력한다."""
+    @wraps(function)
+    def wrapped(*args: P.args, **kwargs: P.kwargs) -> int:
+        if os.environ.get("BUDGET_SHOW_TIME") != "1":
+            return function(*args, **kwargs)
+        started = perf_counter()
+        try:
+            return function(*args, **kwargs)
+        finally:
+            print(f"[실행 시간] {perf_counter() - started:.3f}초", file=sys.stderr)
+    return wrapped
 
 
 def handle_errors(function: Callable[P, int]) -> Callable[P, int]:
@@ -83,6 +99,7 @@ def display_transaction(item: Transaction) -> None:
     print(f"{item.id} | {item.date} | {item.type} | {item.category!r} | {item.amount} | {item.memo!r} | {','.join(item.tags)!r}")
 
 
+@measure_time
 @handle_errors
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
