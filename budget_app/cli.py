@@ -16,6 +16,20 @@ from .storage import Repository
 P = ParamSpec("P")
 
 
+def log_execution(function: Callable[P, int]) -> Callable[P, int]:
+    """요청한 경우 실행 시작과 종료를 표준 오류에 기록한다."""
+    @wraps(function)
+    def wrapped(*args: P.args, **kwargs: P.kwargs) -> int:
+        if os.environ.get("BUDGET_LOG") != "1":
+            return function(*args, **kwargs)
+        print("[로그] 명령 실행 시작", file=sys.stderr)
+        try:
+            return function(*args, **kwargs)
+        finally:
+            print("[로그] 명령 실행 종료", file=sys.stderr)
+    return wrapped
+
+
 def measure_time(function: Callable[P, int]) -> Callable[P, int]:
     """요청한 경우 실행 시간을 표준 오류로 출력한다."""
     @wraps(function)
@@ -99,6 +113,7 @@ def display_transaction(item: Transaction) -> None:
     print(f"{item.id} | {item.date} | {item.type} | {item.category!r} | {item.amount} | {item.memo!r} | {','.join(item.tags)!r}")
 
 
+@log_execution
 @measure_time
 @handle_errors
 def main(argv: list[str] | None = None) -> int:

@@ -208,6 +208,17 @@ class BudgetTests(unittest.TestCase):
             self.assertIn("[실행 시간]", result.stderr)
         self.assertNotIn("[실행 시간]", self.cli("list").stderr)
 
+    def test_optional_execution_log(self) -> None:
+        env = os.environ.copy()
+        env["BUDGET_LOG"] = "1"
+        for command, code in ((["list"], 0), (["unknown"], 2), (["--help"], 0)):
+            result = subprocess.run([sys.executable, "-m", "budget_app", "--data-dir", str(self.data), *command],
+                                    cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, code)
+            self.assertIn("[로그] 명령 실행 시작", result.stderr)
+            self.assertIn("[로그] 명령 실행 종료", result.stderr)
+        self.assertNotIn("[로그]", self.cli("list").stderr)
+
     def test_large_streaming_file(self) -> None:
         import tracemalloc
         # 20,000행 약 3 MB. 조회 경로에 전체 로드가 있으면 메모리가 크게 증가한다.
