@@ -1,0 +1,5 @@
+{"id":"TX-MOCK-005","type":"expense","date":"2024-01-20","amount":40000,"category":"food","memo":"저녁 식사","tags":["meal"]}
+{"id":"TX-MOCK-004","type":"expense","date":"2024-01-15","amount":45000,"category":"food","memo":"점심, 저녁","tags":["meal","daily"]}
+{"id":"TX-MOCK-003","type":"income","date":"2024-01-14","amount":3000000,"category":"salary","memo":"월급","tags":[]}
+{"id":"TX-MOCK-002","type":"expense","date":"2024-01-12","amount":20000,"category":"transport","memo":"교통카드","tags":["commute"]}
+{"id":"TX-MOCK-001","type":"expense","date":"2024-01-01","amount":150000,"category":"rent","memo":"월세","tags":["fixed"]}

@@ -98,12 +98,13 @@ class BudgetTests(unittest.TestCase):
         for args in [("--from", "2024-01-15", "--to", "2024-01-15"), ("--category", "food"),
                      ("--q", "lunch"), ("--tag", "meal")]:
             output = self.cli("search", *args).stdout
-            self.assertEqual(len(output.splitlines()), 1)
+            self.assertEqual(len(output.splitlines()), 2)
+            self.assertEqual(output.splitlines()[0], "거래 ID | 날짜 | 유형 | 카테고리 | 금액 | 메모 | 태그")
             self.assertIn(target.id, output)
-        self.assertEqual(len(self.cli("search", "--type", "expense").stdout.splitlines()), 2)
+        self.assertEqual(len(self.cli("search", "--type", "expense").stdout.splitlines()), 3)
         self.cli("search", "--from", "2024-02-01", "--to", "2024-01-01", success=False)
         self.cli("search", "--from", "bad", success=False)
-        self.assertIn("데이터 없음", self.cli("search", "--tag", "none").stdout)
+        self.assertEqual(self.cli("search", "--tag", "none").stdout.strip(), "데이터 없음")
 
     def test_update_and_delete_preserve_others(self) -> None:
         original = self.add()

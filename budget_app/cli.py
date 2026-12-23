@@ -134,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.start, args.end, args.category, args.kind, args.query, args.tag)
             count = 0
             for item in items:
+                if args.command == "search" and count == 0:
+                    print("거래 ID | 날짜 | 유형 | 카테고리 | 금액 | 메모 | 태그")
                 display_transaction(item)
                 count += 1
             if count == 0:

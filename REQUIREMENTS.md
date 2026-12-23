@@ -47,7 +47,7 @@ Python으로 수입과 지출을 기록하는 콘솔 가계부를 만든다. 거
 | --- | --- | --- | --- | --- |
 | REQ-213 | 필수 | `add`는 날짜·유형·카테고리·금액·메모·태그를 대화형으로 받는다. 미등록 카테고리는 재입력이나 등록을 유도한다. | 정상 입력 후 저장 성공 메시지와 생성된 ID가 표시되고 목록에 같은 거래가 있는지 확인한다. | 확인 · cli.main add, test_interactive_and_persistence·test_bad_transaction_input_is_not_saved |
 | REQ-214 | 필수 | `list`는 최신순으로 출력하고 기본값이 있는 `--limit N`을 지원한다. | 서로 다른 날짜의 거래를 넣고 옵션 생략 시 기본 건수, `--limit 2` 사용 시 최근 두 건을 확인한다. | 확인 · 기본 limit 10, 날짜 내림차순·동률 ID 내림차순, test_sorted_list_limit_and_streaming |
-| REQ-215 | 필수 | `search`는 기간(`--from`, `--to`), 카테고리(`--category`), 유형(`--type`), 메모 키워드(`--q`), 태그(`--tag`)로 검색한 결과를 최신순으로 출력한다. | 각 조건에 맞는 거래와 맞지 않는 거래를 넣고 검색 결과와 순서를 비교한다. | 확인 · test_search_filters_and_boundaries, 날짜 경계 포함·각 조건·역전 기간 |
+| REQ-215 | 필수 | `search`는 기간(`--from`, `--to`), 카테고리(`--category`), 유형(`--type`), 메모 키워드(`--q`), 태그(`--tag`)로 검색한 결과를 최신순으로 출력한다. | 각 조건에 맞는 거래와 맞지 않는 거래를 넣고 검색 결과와 순서를 비교한다. | 확인 · test_search_filters_and_boundaries, 날짜 경계 포함·각 조건·역전 기간·결과 항목명과 빈 결과 |
 | REQ-216 | 필수·택1 | `update`는 ID로 거래를 찾아 수정한다. `--id`와 변경 필드 옵션(`--date`, `--type`, `--category`, `--amount`, `--memo`, `--tags`)을 받거나 대화형으로 바꿀 항목만 입력받는다. 한 방식을 정해 문서화한다. | 한 필드만 수정해 나머지 값이 유지되는지 본다. 성공·실패 결과와 없는 ID 안내를 확인한다. | 확인 · 옵션 방식 고정, test_update_and_delete_preserve_others, 미지정 값 보존·빈 메모·없는 ID |
 | REQ-217 | 필수 | `delete --id <id>`는 해당 거래를 삭제하고 성공·실패를 알린다. | 같은 ID를 두 번 삭제해 첫 실행은 성공하고 두 번째는 없는 데이터라고 안내하는지 확인한다. | 확인 · test_update_and_delete_preserve_others, 같은 ID 두 번째 삭제 오류 |
 | REQ-218 | 필수 | `summary --month YYYY-MM`은 총수입·총지출·잔액과 카테고리별 지출 합계 상위 N개를 출력한다. `--top N`을 지원한다. | 잔액이 수입에서 지출을 뺀 값인지 확인하고 지출 순위와 건수를 대조한다. 거래가 없는 달에는 “데이터 없음”을 표시한다. | 확인 · test_summary_budget_examples_and_empty, 수입 300만·지출 21.5만·잔액 278.5만·TOP·빈 달 |
